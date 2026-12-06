@@ -14,6 +14,8 @@ add_executable(MyPaint
   src/view/MainWindow.cpp
   src/view/Canvas.cpp 
   src/model/Document.cpp
+  src/tools/EraserTool.cpp
+  src/tools/BrushTool.cpp
 )
 
 target_link_libraries(MyPaint PRIVATE Qt6::Widgets)

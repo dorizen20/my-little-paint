@@ -2,6 +2,7 @@
 #define CANVAS_H
 
 #include "../model/Document.h"
+#include "../tools/Tool.h"
 #include <QColor>
 #include <QWidget>
 #include <qcolor.h>
@@ -15,12 +16,13 @@ class Canvas : public QWidget {
 
 public:
   explicit Canvas(Document *doc, QWidget *parent = nullptr);
+  void setTool(Tool *tool);
+  int getBrushSize() const;
+  QColor getColor() const;
 
 public slots:
   void setColor(const QColor &color);
   void setBrushSize(int size);
-  int getBrushSize() const { return m_brushSize; }
-  QColor setColor() const { return m_currentColor; }
 
 protected:
   void paintEvent(QPaintEvent *event) override;
@@ -30,10 +32,9 @@ protected:
 
 private:
   Document *m_document;
+  Tool *m_currentTool = nullptr;
   bool m_drawing = false;
   QPoint m_lastPos;
-  QColor m_currentColor = Qt::black;
-  int m_brushSize = 3;
 };
 
 #endif // CANVAS_H

@@ -3,8 +3,15 @@
 #include <QInputDialog>
 #include <QStatusBar>
 #include <QToolBar>
+#include <qaction.h>
+#include <qcolor.h>
+#include <qcolordialog.h>
+#include <qnamespace.h>
+#include <qobject.h>
 
 #include "../model/Document.h"
+#include "../tools/BrushTool.h"
+#include "../tools/EraserTool.h"
 #include "Canvas.h"
 #include "MainWindow.h"
 
@@ -16,6 +23,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   Canvas *canvas = new Canvas(document, this);
   setCentralWidget(canvas);
+
+  BrushTool *brush = new BrushTool(Qt::black, 3);
+  EraserTool *eraser = new EraserTool(10);
+  canvas->setTool(brush);
 
   QToolBar *toolBar = addToolBar("Main");
   toolBar->setMovable(false);
@@ -31,6 +42,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
   QAction *colorAction = toolBar->addAction("Color");
   QAction *sizeAction = toolBar->addAction("Size");
+
+  QObject::connect(brushAction, &QAction::triggered,
+                   [canvas, brush]() { canvas->setTool(brush); });
+  QObject::connect(eraserAction, &QAction::triggered,
+                   [canvas, eraser]() { canvas->setTool(eraser); });
 
   QObject::connect(colorAction, &QAction::triggered, [this, canvas]() {
     QColor selectedColor =
