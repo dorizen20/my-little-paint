@@ -1,27 +1,26 @@
-#include <QAction>
-#include <QColorDialog>
-#include <QInputDialog>
-#include <QStatusBar>
-#include <QToolBar>
-#include <qaction.h>
-#include <qcolor.h>
-#include <qcolordialog.h>
-#include <qnamespace.h>
-#include <qobject.h>
-
+#include "MainWindow.h"
+#include "../commands/CommandHistory.h"
 #include "../model/Document.h"
 #include "../tools/BrushTool.h"
 #include "../tools/EraserTool.h"
 #include "Canvas.h"
-#include "MainWindow.h"
+
+#include <QAction>
+#include <QColorDialog>
+#include <QInputDialog>
+#include <QKeySequence>
+#include <QShortcut>
+#include <QStatusBar>
+#include <QToolBar>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   setWindowTitle("Paint");
   resize(1000, 700);
 
   Document *document = new Document(800, 600);
+  CommandHistory *history = new CommandHistory();
 
-  Canvas *canvas = new Canvas(document, this);
+  Canvas *canvas = new Canvas(document, history, this);
   setCentralWidget(canvas);
 
   BrushTool *brush = new BrushTool(Qt::black, 3);
@@ -32,13 +31,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   toolBar->setMovable(false);
   toolBar->setIconSize(QSize(24, 24));
 
-  // make action/button
-  QAction *brushAction = toolBar->addAction("brush");
-  QAction *eraserAction = toolBar->addAction("eraser");
-  QAction *lineAction = toolBar->addAction("line");
-  QAction *rectAction = toolBar->addAction("rectangle");
+  QAction *brushAction = toolBar->addAction("Brush");
+  QAction *eraserAction = toolBar->addAction("Eraser");
+  QAction *lineAction = toolBar->addAction("Line");
+  QAction *rectAction = toolBar->addAction("Rectangle");
 
-  toolBar->addSeparator(); // separator-line
+  toolBar->addSeparator();
 
   QAction *colorAction = toolBar->addAction("Color");
   QAction *sizeAction = toolBar->addAction("Size");
@@ -49,23 +47,36 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
                    [canvas, eraser]() { canvas->setTool(eraser); });
 
   QObject::connect(colorAction, &QAction::triggered, [this, canvas]() {
-    QColor selectedColor =
-        QColorDialog::getColor(Qt::black, this, "choose color");
-    if (selectedColor.isValid()) {
-      canvas->setColor(selectedColor);
+    QColor color = QColorDialog::getColor(Qt::black, this, "Choose color");
+    if (color.isValid()) {
+      canvas->setColor(color);
     }
   });
 
   QObject::connect(sizeAction, &QAction::triggered, [this, canvas]() {
     bool ok;
-    int size = QInputDialog::getInt(this, "Brush size",
-                                    "Size(1-50): ", canvas->getBrushSize(), 1,
-                                    50, 1, &ok);
+    int size =
+        QInputDialog::getInt(this, "Brush size", "Size:", 3, 1, 50, 1, &ok);
     if (ok) {
       canvas->setBrushSize(size);
     }
   });
 
-  QStatusBar *status = statusBar();
-  status->showMessage("Allright");
+  QShortcut *undoShortcut = new QShortcut(QKeySequence("Ctrl+Z"), this);
+  QObject::connect(undoShortcut, &QShortcut::activated, this,
+                   [history, canvas]() {
+                     history->undo();
+                     canvas->update();
+                   });
+
+  QShortcut *redoShortcut = new QShortcut(QKeySequence("Ctrl+Y"), this);
+  QObject::connect(redoShortcut, &QShortcut::activated, this,
+                   [history, canvas]() {
+                     history->redo();
+                     canvas->update();
+                   });
+
+  statusBar()->showMessage("Ready");
 }
+
+MainWindow::~MainWindow() {}

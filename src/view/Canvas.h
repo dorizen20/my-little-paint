@@ -1,21 +1,19 @@
 #ifndef CANVAS_H
 #define CANVAS_H
 
+#include "../commands/CommandHistory.h"
 #include "../model/Document.h"
 #include "../tools/Tool.h"
 #include <QColor>
+#include <QImage>
 #include <QWidget>
-#include <qcolor.h>
-#include <qnamespace.h>
-#include <qpoint.h>
-#include <qtmetamacros.h>
-#include <qwidget.h>
 
 class Canvas : public QWidget {
   Q_OBJECT
 
 public:
-  explicit Canvas(Document *doc, QWidget *parent = nullptr);
+  Canvas(Document *doc, CommandHistory *history, QWidget *parent = nullptr);
+
   void setTool(Tool *tool);
   int getBrushSize() const;
   QColor getColor() const;
@@ -32,9 +30,11 @@ protected:
 
 private:
   Document *m_document;
+  CommandHistory *m_history;
   Tool *m_currentTool = nullptr;
   bool m_drawing = false;
   QPoint m_lastPos;
+  QImage m_strokeStartImage;
 };
 
 #endif // CANVAS_H
