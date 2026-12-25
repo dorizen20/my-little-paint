@@ -7,11 +7,26 @@
 
 #include <QAction>
 #include <QColorDialog>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QInputDialog>
 #include <QKeySequence>
+#include <QMenu>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QScrollArea>
 #include <QShortcut>
 #include <QStatusBar>
 #include <QToolBar>
+#include <qaction.h>
+#include <qfiledialog.h>
+#include <qfileinfo.h>
+#include <qkeysequence.h>
+#include <qmenu.h>
+#include <qmessagebox.h>
+#include <qobject.h>
+#include <qscrollarea.h>
+#include <qshortcut.h>
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   setWindowTitle("Paint");
@@ -21,7 +36,20 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
   CommandHistory *history = new CommandHistory();
 
   Canvas *canvas = new Canvas(document, history, this);
-  setCentralWidget(canvas);
+
+  QScrollArea *scrollArea = new QScrollArea(this);
+  scrollArea->setWidget(canvas);
+  scrollArea->setWidgetResizable(true);
+
+  setCentralWidget(scrollArea);
+
+  QMenu *fileMenu = menuBar()->addMenu("File");
+
+  QAction *openAction = fileMenu->addAction("Open");
+  openAction->setShortcut(QKeySequence("Ctrl+O"));
+
+  QAction *saveAction = fileMenu->addAction("Save As");
+  saveAction->setShortcut(QKeySequence("Ctrl+Shift+S"));
 
   BrushTool *brush = new BrushTool(Qt::black, 3);
   EraserTool *eraser = new EraserTool(10);
@@ -59,6 +87,52 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
         QInputDialog::getInt(this, "Brush size", "Size:", 3, 1, 50, 1, &ok);
     if (ok) {
       canvas->setBrushSize(size);
+    }
+  });
+
+  QObject::connect(
+      openAction, &QAction::triggered, this,
+      [this, document, history, canvas]() {
+        QString filePath = QFileDialog::getOpenFileName(
+            this, "Open image", "", "Images (*.png *.jpg *.jpeg *.bmp)");
+
+        if (filePath.isEmpty()) {
+          return;
+        }
+        if (!document->load(filePath)) {
+          QMessageBox::warning(this, "Error", "Failed to open image");
+          return;
+        }
+        history->clear();
+        canvas->setMinimumSize(
+            document->image().size().expandedTo(QSize(800, 600)));
+        canvas->update();
+        statusBar()->showMessage("Image opened", 3000);
+      });
+
+  QObject::connect(saveAction, &QAction::triggered, this, [this, document]() {
+    QString selectedFilter;
+
+    QString filePath = QFileDialog::getSaveFileName(
+        this, "Save Image", "drawing.png", "PNG (*.png); JPEG (*.jpg *.jpeg)",
+        &selectedFilter);
+
+    if (filePath.isEmpty()) {
+      return;
+    }
+
+    if (QFileInfo(filePath).suffix().isEmpty()) {
+      if (selectedFilter == "JPEG( *.jpg *.jpeg)") {
+        filePath += ".jpg";
+      } else {
+        filePath += ".png";
+      }
+    }
+
+    if (document->save(filePath)) {
+      statusBar()->showMessage("Image saved", 3000);
+    } else {
+      QMessageBox::warning(this, "Error", "Failed to save image");
     }
   });
 

@@ -12,6 +12,7 @@ public:
   void execute(Command *cmd);
   void undo();
   void redo();
+  void clear();
 
   bool canUndo() const { return !m_undoStack.empty(); }
   bool canRedo() const { return !m_redoStack.empty(); }

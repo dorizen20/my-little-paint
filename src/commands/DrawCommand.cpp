@@ -1,4 +1,6 @@
 #include "DrawCommand.h"
+#include "Command.h"
+#include "CommandHistory.h"
 
 DrawCommand::DrawCommand(QImage *image, const QImage &before,
                          const QImage &after)

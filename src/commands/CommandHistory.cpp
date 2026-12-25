@@ -2,14 +2,7 @@
 
 CommandHistory::CommandHistory() = default;
 
-CommandHistory::~CommandHistory() {
-  for (Command *cmd : m_undoStack) {
-    delete cmd;
-  }
-  for (Command *cmd : m_redoStack) {
-    delete cmd;
-  }
-}
+CommandHistory::~CommandHistory() { clear(); }
 
 void CommandHistory::execute(Command *cmd) {
   cmd->execute();
@@ -39,4 +32,17 @@ void CommandHistory::redo() {
 
   cmd->execute();
   m_undoStack.push_back(cmd);
+}
+
+void CommandHistory::clear() {
+  for (Command *cmd : m_undoStack) {
+    delete cmd;
+  }
+
+  for (Command *cmd : m_redoStack) {
+    delete cmd;
+  }
+
+  m_undoStack.clear();
+  m_redoStack.clear();
 }
